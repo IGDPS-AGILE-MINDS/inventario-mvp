@@ -1,0 +1,30 @@
+{
+  "colors": {
+    "canvas": "#F4F6F8",
+    "surface": "#FFFFFF",
+    "subtle": "#F8FAFC",
+    "border": "#E2E8F0",
+    "petrol": "#0B1F24",
+    "emerald": "#00876C",
+    "indigo": "#3142C6",
+    "text": "#0F172A",
+    "textSecondary": "#475569",
+    "textMuted": "#64748B",
+    "positive": "#0D7A5F",
+    "warning": "#92400E",
+    "critical": "#BE123C"
+  },
+  "typography": {
+    "display": "Archivo",
+    "sans": "Inter"
+  },
+  "radius": {
+    "small": "6px",
+    "medium": "8px",
+    "large": "12px"
+  },
+  "layout": {
+    "contentMaxWidth": "1320px",
+    "headerHeight": "68px"
+  }
+}

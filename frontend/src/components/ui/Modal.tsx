@@ -8,13 +8,13 @@ interface Props {
 
 export default function Modal({ title, children, onClose }: Props) {
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
-        <div className="flex justify-between items-center mb-4">
+    <div className="overlay-backdrop modal-backdrop open" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <div className="modal-dialog" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="modal-header">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <button aria-label="Cerrar" onClick={onClose} className="btn btn-ghost btn-sm">Cerrar</button>
         </div>
-        {children}
+        <div className="modal-body">{children}</div>
       </div>
     </div>
   )

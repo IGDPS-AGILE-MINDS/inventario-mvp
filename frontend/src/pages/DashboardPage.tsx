@@ -1,82 +1,90 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DashboardSummary, getDashboardSummary } from '../api/dashboard'
+import { getMovements } from '../api/movements'
+import type { MovementList } from '../types'
+import { formatMoney } from '../utils/formatMoney'
 
-const cards = [
-  { key: 'total_products', label: 'Productos registrados', color: 'bg-blue-100 text-blue-800' },
-  { key: 'total_units', label: 'Unidades disponibles', color: 'bg-indigo-100 text-indigo-800' },
-  { key: 'low_stock', label: 'Stock bajo', color: 'bg-orange-100 text-orange-800' },
-  { key: 'out_of_stock', label: 'Agotados', color: 'bg-gray-200 text-gray-800' },
-  { key: 'expiring_soon', label: 'Próximos a vencer', color: 'bg-yellow-100 text-yellow-800' },
-  { key: 'expired', label: 'Vencidos', color: 'bg-red-100 text-red-800' },
+const metrics = [
+  ['total_products', 'Productos registrados'],
+  ['total_units', 'Unidades disponibles'],
+  ['low_stock', 'Productos con stock bajo'],
+  ['out_of_stock', 'Agotados'],
+  ['expiring_soon', 'Próximos a vencer'],
+  ['expired', 'Vencidos'],
 ] as const
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardSummary | null>(null)
+  const [recent, setRecent] = useState<MovementList | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = () => {
     setLoading(true)
     setError(null)
-    getDashboardSummary()
-      .then(setData)
+    Promise.all([getDashboardSummary(), getMovements({ limit: 5, offset: 0 })])
+      .then(([summary, movements]) => { setData(summary); setRecent(movements) })
       .catch((e) => setError(e instanceof Error ? e.message : 'Error al cargar'))
       .finally(() => setLoading(false))
   }
 
   useEffect(() => { load() }, [])
 
-  if (loading) return <p className="text-gray-500">Cargando dashboard...</p>
-  if (error) return <div role="alert"><p className="text-red-600">{error}</p><button className="text-blue-600 underline" onClick={load}>Reintentar</button></div>
+  if (loading) return <div className="view-enter"><div className="page-header"><div><h1>Resumen operativo</h1><p className="page-subtitle">Estado actual del inventario y actividad reciente.</p></div></div><div className="petrol-band"><div className="skeleton" style={{ height: 84 }} /><div className="skeleton" style={{ height: 84 }} /><div className="skeleton" style={{ height: 84 }} /></div></div>
+  if (error) return <div className="view-enter"><div className="page-header"><div><h1>Resumen operativo</h1><p className="page-subtitle">Estado actual del inventario y actividad reciente.</p></div></div><div className="notice notice-crit" role="alert"><span>{error}</span><button className="btn btn-secondary btn-sm" onClick={load}>Reintentar</button></div></div>
   if (!data) return null
 
-  return (
-    <div>
-      <h2 className="text-xl font-semibold mb-4">Dashboard</h2>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-        {cards.map((c) => (
-          <div key={c.key} className={`rounded-lg p-4 ${c.color}`}>
-            <p className="text-3xl font-bold">{data[c.key].toLocaleString()}</p>
-            <p className="text-sm mt-1">{c.label}</p>
-          </div>
-        ))}
+  return <div className="view-enter">
+    <div className="page-header">
+      <div><h1>Resumen operativo</h1><p className="page-subtitle">Estado actual del inventario y actividad reciente de la tienda.</p></div>
+      <div className="dashboard-actions">
+        <Link className="btn btn-secondary" to="/movimientos">Registrar entrada</Link>
+        <Link className="btn btn-primary" to="/ventas">Nueva venta</Link>
       </div>
-
-      <h3 className="text-lg font-semibold mb-3">Últimos movimientos</h3>
-      {data.last_movements.length === 0 ? (
-        <p className="text-gray-500">Aún no hay movimientos registrados.</p>
-      ) : (
-        <div className="bg-white rounded-lg shadow overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-left">
-              <tr>
-                <th className="p-3">Fecha</th>
-                <th className="p-3">Producto</th>
-                <th className="p-3">Tipo</th>
-                <th className="p-3">Cantidad</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.last_movements.map((m) => (
-                <tr key={m.id} className="border-t">
-                  <td className="p-3">{new Date(m.created_at).toLocaleString()}</td>
-                  <td className="p-3">{m.product_name ?? `#${m.product_id}`}</td>
-                  <td className="p-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${m.movement_type === 'IN' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      {m.movement_type === 'IN' ? 'Entrada' : 'Salida'}
-                    </span>
-                  </td>
-                  <td className="p-3">{m.quantity}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <Link to="/movimientos" className="inline-block mt-4 text-blue-600">Ver todos los movimientos →</Link>
     </div>
-  )
+
+    <section className="petrol-band dashboard-metrics" aria-label="Indicadores principales de inventario">
+      {metrics.map(([key, label]) => <Link key={key} className="petrol-metric clickable" to="/productos">
+        <div className="petrol-label"><span>{label}</span><span aria-hidden="true">→</span></div>
+        <div className="petrol-value">{data[key].toLocaleString('es-CO')}</div>
+      </Link>)}
+    </section>
+
+    <div className="grid-65-35 dashboard-grid">
+      <section className="surface dashboard-section">
+        <div className="section-heading"><h2>Movimientos recientes</h2><Link className="btn btn-ghost btn-sm" to="/movimientos">Ver historial →</Link></div>
+        {!recent ? <div className="skeleton table-skeleton" role="status" aria-label="Cargando movimientos" /> : recent.items.length === 0 ? <div className="empty-state"><h3>Aún no hay movimientos</h3><p>Los movimientos registrados aparecerán aquí.</p></div> :
+          <div className="table-wrap"><table className="data-table">
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th className="text-right">Cant.</th><th className="text-right">Stock</th><th className="text-right">Costo hist.</th></tr></thead>
+            <tbody>{recent.items.map((m) => <tr key={m.id}>
+              <td className="tnum date-cell">{new Date(m.created_at).toLocaleDateString('es-CO')}</td>
+              <td><div className="primary-cell">{m.product_name ?? `#${m.product_id}`}</div></td>
+              <td><span className={`badge ${m.movement_type === 'IN' ? 'badge-pos' : 'badge-neut'}`}><span className="badge-dot" aria-hidden="true" />{m.movement_type === 'IN' ? 'Entrada' : 'Salida'}</span></td>
+              <td className={`text-right tnum quantity-cell ${m.movement_type === 'IN' ? 'positive' : 'negative'}`}>{m.movement_type === 'IN' ? '+' : '−'}{m.quantity}</td>
+              <td className="text-right tnum stock-history">{m.previous_quantity} → <strong>{m.new_quantity}</strong></td>
+              <td className="text-right cppm-val">{m.unit_cost === null ? '—' : formatMoney(m.unit_cost)}</td>
+            </tr>)}</tbody>
+          </table></div>}
+      </section>
+
+      <div className="dashboard-side">
+        <section className="surface attention-panel">
+          <div className="section-heading"><h2>Atención prioritaria</h2><Link className="btn btn-ghost btn-sm" to="/reposicion">Reposición →</Link></div>
+          <Link className="attention-row" to="/reposicion"><span><strong>Productos con stock bajo</strong><small>Existencias por debajo del mínimo configurado</small></span><span className="badge badge-warn"><span className="badge-dot" aria-hidden="true" />{data.low_stock}</span></Link>
+          <Link className="attention-row" to="/reposicion"><span><strong>Productos agotados</strong><small>Productos activos sin existencias</small></span><span className="badge badge-crit"><span className="badge-dot" aria-hidden="true" />{data.out_of_stock}</span></Link>
+          <Link className="btn btn-emerald attention-action" to="/reposicion">Preparar lista de reposición</Link>
+        </section>
+        <section className="surface shortcut-panel">
+          <h2>Accesos directos</h2>
+          <div className="grid-2 shortcut-grid">
+            <Link className="btn btn-secondary" to="/ventas">Nueva venta</Link>
+            <Link className="btn btn-secondary" to="/movimientos">Entrada stock</Link>
+            <Link className="btn btn-secondary" to="/productos/nuevo">Nuevo producto</Link>
+            <Link className="btn btn-secondary" to="/reportes">Ver reportes</Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
 }
