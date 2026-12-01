@@ -23,6 +23,7 @@ class InventoryMovement(SQLModel, table=True):
     new_quantity: int
     unit_cost: float | None = Field(default=None, ge=0)
     total_cost: float | None = Field(default=None, ge=0)
+    sale_id: int | None = Field(default=None, foreign_key="sale.id", index=True)
     reason: str = Field(default="manual", max_length=20)
     note: str | None = Field(default=None, max_length=500)
     created_at: datetime = Field(default_factory=utcnow)

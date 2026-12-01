@@ -35,6 +35,7 @@ def _to_read(session: Session, movement: InventoryMovement) -> MovementRead:
         new_quantity=movement.new_quantity,
         unit_cost=movement.unit_cost,
         total_cost=movement.total_cost,
+        sale_id=movement.sale_id,
         reason=movement.reason,
         note=movement.note,
         created_at=movement.created_at,

@@ -33,6 +33,8 @@ def admin_delete_movement(movement_id: int, session: Session = Depends(get_sessi
     movement = session.get(InventoryMovement, movement_id)
     if not movement:
         raise HTTPException(404, "Movimiento no encontrado")
+    if movement.sale_id is not None:
+        raise HTTPException(409, "No se puede eliminar un movimiento asociado a una venta")
     session.delete(movement)
     try:
         session.commit()
