@@ -98,14 +98,14 @@ export default function ProductsPage() {
       </div>
       {loading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div> : data?.items.length === 0 ?
         <div className="empty-state"><h2>No hay productos para mostrar</h2><p>No se encontraron productos con los filtros seleccionados.</p></div> : data && <div className="table-wrap">
-          <table className="data-table"><thead><tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Estado</th><th>Disponibilidad</th><th>Vencimiento</th><th className="text-right">Acciones</th></tr></thead>
+          <table className="data-table products-table"><thead><tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Estado</th><th>Disponibilidad</th><th>Vencimiento</th><th className="text-right">Acciones</th></tr></thead>
             <tbody>{data.items.map((p) => <tr key={p.id}>
               <td className="tnum sku-cell">{p.sku}</td><td><div className="primary-cell">{p.name}</div></td>
               <td><div className="stock-cell"><strong className="tnum">{p.quantity} {p.unit}</strong><StockConditionBadge condition={p.stock_condition} /></div></td>
               <td><Badge status={p.status} /></td>
               <td><span className={`badge ${p.is_active ? 'badge-pos' : 'badge-neut'}`}><span className="badge-dot" aria-hidden="true" />{p.is_active ? 'Activo' : 'Desactivado'}</span></td>
               <td><div className="expiration-cell"><ExpirationBadge status={p.expiration_status} /><span className="tnum">{p.expiration_date ?? '—'}</span></div></td>
-              <td><div className="row-actions"><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}`}>Ver</Link><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}/editar`}>Editar</Link><button className="btn btn-danger-outline btn-sm" disabled={!p.is_active} aria-label={p.is_active ? `Desactivar ${p.name}` : `Producto ${p.name} desactivado`} onClick={() => setToDelete(p)}>{p.is_active ? 'Desactivar' : 'Desactivado'}</button></div></td>
+              <td className="text-right"><div className="row-actions"><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}`}>Ver</Link><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}/editar`}>Editar</Link><button className="btn btn-danger-outline btn-sm" disabled={!p.is_active} aria-label={p.is_active ? `Desactivar ${p.name}` : `Producto ${p.name} desactivado`} onClick={() => setToDelete(p)}>{p.is_active ? 'Desactivar' : 'Desactivado'}</button></div></td>
             </tr>)}</tbody>
           </table>
         </div>}

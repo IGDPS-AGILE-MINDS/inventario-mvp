@@ -25,6 +25,7 @@ export default function Sidebar() {
   const [indicator, setIndicator] = useState({ left: 0, width: 0, opacity: 0 })
   const { pathname } = useLocation()
   const inCatalog = catalogLinks.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+  const secondaryLinks = [['/ventas', 'Ventas'], ['/reportes', 'Reportes'], ['/reposicion', 'Reposición']] as const
 
   useEffect(() => {
     const updateIndicator = () => {
@@ -63,6 +64,7 @@ export default function Sidebar() {
           </div>
         </div>
         <div className="nav-item-wrap"><NavLink to="/movimientos" className={linkClass}>Movimientos</NavLink></div>
+        {secondaryLinks.map(([to, label]) => <div className="nav-item-wrap" key={to}><NavLink to={to} className={linkClass}>{label}</NavLink></div>)}
         <div className="nav-indicator" aria-hidden="true" style={indicator} />
       </nav>
       <div className="topbar-spacer" aria-hidden="true" />
@@ -71,10 +73,11 @@ export default function Sidebar() {
     <div className={`overlay-backdrop${mobileOpen ? ' open' : ''}`} onClick={(event) => { if (event.target === event.currentTarget) closeMobile() }}>
       <nav className="mobile-nav-panel" aria-label="Navegación móvil">
         <div className="mobile-nav-brand"><Brand /><button className="btn btn-ghost btn-sm" onClick={closeMobile}>Cerrar</button></div>
-        <NavLink to="/" end className="dropdown-item" onClick={closeMobile}>Inicio</NavLink>
+        <NavLink to="/" end className={({ isActive }) => `dropdown-item${isActive ? ' active' : ''}`} onClick={closeMobile}>Inicio</NavLink>
         <div className="mobile-nav-heading">Catálogo</div>
         {catalogLinks.map(({ to, label }) => <NavLink key={to} to={to} className={({ isActive }) => `dropdown-item${isActive ? ' active' : ''}`} onClick={closeMobile}>{label}</NavLink>)}
         <NavLink to="/movimientos" className={({ isActive }) => `dropdown-item${isActive ? ' active' : ''}`} onClick={closeMobile}>Movimientos</NavLink>
+        {secondaryLinks.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `dropdown-item${isActive ? ' active' : ''}`} onClick={closeMobile}>{label}</NavLink>)}
       </nav>
     </div>
   </header>

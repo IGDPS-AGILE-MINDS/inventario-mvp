@@ -1,45 +1,42 @@
 ﻿# SynStor redesign parity
 
-Status: visual migration implemented on `feat/redesign`; compile verification pending.
+Status: visual migration plus explicitly authorized visual demos are implemented on `feat/redesign`.
 
-## Sources and constraints
+## Functional source and constraints
 
-- Functional source: current frontend in `frontend/` (no separate legacy FE checkout was present in this workspace).
-- Visual source: `synstor_prototipo_visual_interactivo_mvp.html`, static HTML with demo content. Demo records and unsupported screens are excluded.
-- API client, types, utils, backend, migrations, endpoints and payloads were not changed.
+- Functional source: current frontend in `frontend/` (no separate legacy FE checkout exists in this workspace).
+- Visual source: `synstor_prototipo_visual_interactivo_mvp.html`.
+- No backend, migration, API module, type, utility, endpoint, or payload was changed.
 
-## Route parity
+## Real modules
 
-| Mockup screen | React route and page | Existing behavior retained / visual status |
+| Screen | Route/component | Parity and preserved behavior |
 |---|---|---|
-| Home / operational summary | `/` `DashboardPage` | Dashboard summary API, six metrics, latest movements, load/error/retry/empty states; redesigned layout. |
-| Catalog / products | `/productos` `ProductsPage` | Search, category/status/expiration/availability filters, clear, paging, view/edit/deactivate; redesigned table. Expiration replaces CPPM in listing. |
-| Product detail | `/productos/:id` `ProductDetailPage` | Product data, CPPM, sale price, inventory badges and paged movement history; redesigned detail. |
-| Create/edit product | `/productos/nuevo`, `/productos/:id/editar` `ProductFormPage` | Existing validation, API payloads and locked inventory/weighted cost on edit; redesigned form. |
-| Categories | `/categorias` `CategoriesPage` | Existing CRUD, server integrity errors and delete confirmation; redesigned table/modal. |
-| Suppliers | `/proveedores` `SuppliersPage` | Existing CRUD, server integrity errors and delete confirmation; redesigned table/modal. |
-| Movement history and registration | `/movimientos` `MovementsPage` | Existing filters, paging, entry/exit validation and API; redesigned table/modal. |
-| Expiration and warning threshold | `/configuracion` `SettingsPage` | Real product query and settings API, expiration filters, paging, 0-365 validation; catalog tab. Visible label is `Días de anticipación`; technical key is not displayed. |
+| Inicio | `/` `DashboardPage` | Summary API, six real indicators, latest five movements fetched from existing movement API for full history columns, loading/error/retry/empty states. |
+| Catalog products | `/productos` `ProductsPage` | Search, category/status/expiration/availability filters, clear filters, paging, view/edit/deactivate confirmation. Vencimiento column; CPPM absent. Table preserves aligned actions and scrolls horizontally. |
+| Product detail | `/productos/:id` `ProductDetailPage` | Product fields, CPPM, price, status and paginated real movement history. |
+| Product create/edit | `/productos/nuevo`, `/productos/:id/editar` `ProductFormPage` | Existing API, validations, payloads, and locked inventory/cost fields in edit mode. |
+| Categories | `/categorias` `CategoriesPage` | Existing CRUD, confirmation and server integrity errors. |
+| Suppliers | `/proveedores` `SuppliersPage` | Existing CRUD, confirmation and server integrity errors. |
+| Movements | `/movimientos` `MovementsPage` | Existing history filters/paging and entry/exit validation/registration. |
+| Expiration settings | `/configuracion` `SettingsPage` | Product expiration list/filter and settings API; 0-365 validation. Visible label `Días de anticipación` only. |
 
-## Shared visual system
+## Explicitly authorized visual demos (no persistence)
 
-- CSS tokens and component styles are based on the mockup CSS, retaining the existing Tailwind import/tooling.
-- Archivo and Inter fonts; translucent 64px top bar; two-square SynStor mark; active navigation indicator; catalog dropdown and mobile drawer.
-- Shared button, field, table, badge, surface, segmented control, subtabs, modal, notice and pagination styles.
-- No external icon library. Google Fonts CDN is retained from the mockup.
+The user explicitly requested these visual-only views in the audit thread: [Auditoría del rediseño de SynStor](t3-thread://v2/bd1764ec-4168-4e6a-9c9e-551681d4b8fc/4fc37828-db99-43a3-8a87-7cd757a49d1b).
 
-## Unsupported mockup content intentionally omitted
+| Screen | Route/component | Demo behavior and disclosure |
+|---|---|---|
+| Sales | `/ventas` `VentasPage` | Hardcoded demo catalog/history, cart steppers, illustrative internal receipt and tabs. Actions only show notices; no sale, stock update, or printing is persisted. Persistent demo warning is visible. |
+| Reports | `/reportes` `ReportesPage` | Hardcoded illustrative totals, SVG chart, period selector, expandable sale traces and illustrative inventory figures. Persistent demo warning says figures are not API data. |
+| Replenishment | `/reposicion` `ReposicionPage` | Hardcoded provider groups, unassigned item and quantity steppers. Final review only shows a notice and never sends orders or changes stock. Persistent demo warning is visible. |
 
-- Sales, legal or internal receipts, reports, replenishment orders, prototype selector, user/auth/profile controls and demo product/metric records: no matching real API/functional implementation was found in the current FE.
-- Mockup-only notifications and simulated charts are not represented as live functionality.
+## Shared design
 
-## Differences and notes
-
-- The mockup presents expiration as its own catalog screen. The existing app exposes settings at `/configuracion`; the route remains intact and now combines the real expiration product list and settings APIs. Navigation labels that tab `Vencimientos`.
-- The user-requested CPPM placement is preserved: absent from the product catalog table, visible in the product detail only.
-- No hooks, services, types, API behavior, or validation logic were intentionally moved or altered; page components consume existing API modules directly as before.
+CSS tokens/components follow the mockup with Archivo and Inter, translucent top bar, SynStor SVG mark, active navigation indicator, catalog dropdown, mobile drawer, buttons, forms, badges, tables, modals, notices and responsive overflow. Google Fonts CDN is used as in the reference.
 
 ## Verification
 
+- `npm run build` passed for this revision.
 - Automated tests were not run per user instruction.
-- `npm run build` is pending for this corrective delivery.
+- No API/backend code was changed.
