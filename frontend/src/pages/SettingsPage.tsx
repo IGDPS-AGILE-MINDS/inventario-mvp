@@ -9,7 +9,7 @@ import type { Paginated, Product } from '../types'
 const LIMIT = 10
 
 export default function SettingsPage() {
-  const [days, setDays] = useState(30)
+  const [days, setDays] = useState('30')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -23,7 +23,7 @@ export default function SettingsPage() {
 
   const load = async () => {
     setLoading(true); setError(null)
-    try { const settings = await getSettings(); setDays(settings.expiration_warning_days) }
+    try { const settings = await getSettings(); setDays(String(settings.expiration_warning_days)) }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cargar la configuración') }
     finally { setLoading(false) }
   }
@@ -39,11 +39,12 @@ export default function SettingsPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setError(null); setNotice(null)
-    if (!Number.isInteger(days) || days < 0 || days > 365) { setError('El valor debe estar entre 0 y 365 días'); return }
+    const parsed = days.trim() === '' ? NaN : Number(days)
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 365) { setError('El valor debe estar entre 0 y 365 días'); return }
     setSaving(true)
     try {
-      const settings = await updateSettings(days)
-      setDays(settings.expiration_warning_days)
+      const settings = await updateSettings(parsed)
+      setDays(String(settings.expiration_warning_days))
       setNotice('Configuración guardada')
       setProductRefresh((current) => current + 1)
     } catch (err) { setError(err instanceof Error ? err.message : 'Error al guardar') }
@@ -84,7 +85,7 @@ export default function SettingsPage() {
         {error && <div className="notice notice-crit threshold-notice" role="alert"><span>{error}</span>{!loading && <button className="btn btn-ghost btn-sm" onClick={load}>Reintentar</button>}</div>}
         {loading ? <div className="skeleton threshold-skeleton" role="status" aria-label="Cargando configuración" /> : <form onSubmit={submit}>
           <label className="field-label" htmlFor="expiration-days">Días de anticipación</label>
-          <input id="expiration-days" type="number" min={0} max={365} step={1} required className="input tnum" value={days} onChange={(e) => setDays(Number(e.target.value))} />
+          <input id="expiration-days" type="number" min={0} max={365} step={1} required className="input tnum" value={days} onChange={(e) => setDays(e.target.value)} />
           <span className="field-hint">Entre 0 y 365 días. Valor inicial: 30.</span>
           <button disabled={saving} type="submit" className="btn btn-primary threshold-save">{saving ? 'Guardando…' : 'Guardar umbral'}</button>
         </form>}

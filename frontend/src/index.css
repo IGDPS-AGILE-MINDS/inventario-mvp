@@ -878,6 +878,7 @@
     /* Demo views (Ventas, Reportes, Reposición) */
     .demo-disclaimer { margin-bottom: 18px; }
     .demo-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .sale-receipt { margin-top: 18px; }
     .demo-add-row { display: flex; align-items: center; gap: 10px; }
     .demo-add-row .select { flex: 1; }
     .demo-receipt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-strong); }
@@ -985,4 +986,14 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      .view-enter, .movement-surface { overflow: visible !important; transform: none !important; animation: none !important; }
+      .sale-receipt, .sale-receipt * { visibility: visible !important; }
+      .sale-receipt { position: absolute; top: 0; left: 0; right: 0; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; background: #fff; }
+      .sale-receipt .table-wrap { overflow: visible !important; }
+      .sale-receipt table.data-table { min-width: 0 !important; width: 100% !important; }
+      .sale-receipt button { display: none !important; }
     }

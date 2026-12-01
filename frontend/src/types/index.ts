@@ -73,6 +73,7 @@ export interface Movement {
   new_quantity: number
   unit_cost: number | null
   total_cost: number | null
+  sale_id: number | null
   reason: string
   note: string | null
   created_at: string
@@ -83,4 +84,24 @@ export interface MovementList {
   total: number
   limit: number
   offset: number
+}
+
+export interface SaleLine {
+  id: number
+  product_id: number | null
+  product_name: string
+  product_sku: string
+  quantity: number
+  unit_price: number
+  unit_cost: number
+  line_total: number
+  cost_total: number
+}
+
+export interface Sale {
+  id: number
+  created_at: string
+  total: number
+  cost_total: number
+  lines: SaleLine[]
 }

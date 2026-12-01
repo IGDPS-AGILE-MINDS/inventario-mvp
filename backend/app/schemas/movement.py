@@ -29,6 +29,7 @@ class MovementRead(SQLModel):
     new_quantity: int
     unit_cost: float | None = None
     total_cost: float | None = None
+    sale_id: int | None = None
     reason: str
     note: str | None
     created_at: datetime
