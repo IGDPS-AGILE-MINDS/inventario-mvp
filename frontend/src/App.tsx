@@ -12,9 +12,9 @@ import SettingsPage from './pages/SettingsPage'
 function App() {
   return (
     <BrowserRouter>
-      <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
+      <div className="app-shell">
         <Sidebar />
-        <main className="flex-1 p-6">
+        <main className="app-main">
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/productos" element={<ProductsPage />} />
