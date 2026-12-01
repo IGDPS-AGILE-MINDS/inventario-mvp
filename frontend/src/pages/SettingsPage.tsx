@@ -45,7 +45,7 @@ export default function SettingsPage() {
       {error && <div role="alert" className="text-red-600 mb-3"><p>{error}</p>{!loading && <button className="underline" onClick={load}>Reintentar</button>}</div>}
       {loading ? <p role="status" className="text-gray-500">Cargando configuración…</p> : <form onSubmit={submit} className="bg-white p-6 rounded-lg shadow flex flex-col gap-4">
         <label className="text-sm flex flex-col">
-          Días de anticipación para "próximo a vencer"
+          Días de anticipación
           <input type="number" min={0} max={365} step={1} required className="border rounded px-3 py-2 mt-1" value={days} onChange={(e) => setDays(Number(e.target.value))} />
           <span className="text-gray-500 mt-1">Entre 0 y 365 días. Valor inicial: 30.</span>
         </label>

@@ -134,13 +134,12 @@ export default function ProductsPage() {
           <table className="w-full text-sm">
             <thead className="bg-gray-100 text-left">
               <tr>
-                <th className="p-3">Imagen</th><th className="p-3">SKU</th><th className="p-3">Nombre</th><th className="p-3">Cantidad</th><th className="p-3">Estado</th><th className="p-3">Disponibilidad</th><th className="p-3">Vencimiento</th><th className="p-3"></th>
+                <th className="p-3">SKU</th><th className="p-3">Nombre</th><th className="p-3">Cantidad</th><th className="p-3">Estado</th><th className="p-3">Disponibilidad</th><th className="p-3">Vencimiento</th><th className="p-3"></th>
               </tr>
             </thead>
             <tbody>
               {data.items.map((p) => (
                 <tr key={p.id} className="border-t">
-                  <td className="p-3"><img src={`https://picsum.photos/seed/${p.id}/160/160`} alt={p.name} className="w-16 h-16 object-cover rounded" /></td>
                   <td className="p-3">{p.sku}</td>
                   <td className="p-3">{p.name}</td>
                   <td className="p-3">
