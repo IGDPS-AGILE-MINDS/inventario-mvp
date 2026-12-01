@@ -24,7 +24,7 @@ export default function CategoriesPage() {
     finally { setLoading(false) }
   }
   useEffect(() => { load() }, [])
-  const openEdit = (category: Category) => { setEditing(category); setName(category.name); setDescription(category.description ?? ''); setFormOpen(true) }
+  const openEdit = (category: Category) => { setError(null); setEditing(category); setName(category.name); setDescription(category.description ?? ''); setFormOpen(true) }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setError(null)
@@ -48,8 +48,8 @@ export default function CategoriesPage() {
     finally { setDeleting(false) }
   }
 
-  const openCreate = () => { setEditing(null); setName(''); setDescription(''); setFormOpen(true) }
-  const cancelEdit = () => { setEditing(null); setName(''); setDescription(''); setFormOpen(false) }
+  const openCreate = () => { setError(null); setEditing(null); setName(''); setDescription(''); setFormOpen(true) }
+  const cancelEdit = () => { setError(null); setEditing(null); setName(''); setDescription(''); setFormOpen(false) }
   return <div className="view-enter">
     <div className="page-header"><div><h1>Catálogo</h1><p className="page-subtitle">Organiza los productos por categoría.</p></div><button className="btn btn-primary" onClick={openCreate}>Nueva categoría</button></div>
     <CatalogTabs />

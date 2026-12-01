@@ -43,7 +43,9 @@ export default function SettingsPage() {
     setSaving(true)
     try {
       const settings = await updateSettings(days)
-      setDays(settings.expiration_warning_days); setNotice('Configuración guardada')
+      setDays(settings.expiration_warning_days)
+      setNotice('Configuración guardada')
+      setProductRefresh((current) => current + 1)
     } catch (err) { setError(err instanceof Error ? err.message : 'Error al guardar') }
     finally { setSaving(false) }
   }
