@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { createCategory, deleteCategory, getCategories, updateCategory } from '../api/categories'
+import CatalogTabs from '../components/layout/CatalogTabs'
 import Modal from '../components/ui/Modal'
 import type { Category } from '../types'
 
@@ -8,6 +9,7 @@ export default function CategoriesPage() {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [editing, setEditing] = useState<Category | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
   const [toDelete, setToDelete] = useState<Category | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -16,89 +18,65 @@ export default function CategoriesPage() {
   const [deleting, setDeleting] = useState(false)
 
   const load = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true); setError(null)
     try { setItems(await getCategories()) }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudieron cargar las categorías') }
     finally { setLoading(false) }
   }
   useEffect(() => { load() }, [])
-
-  const openEdit = (c: Category) => { setEditing(c); setName(c.name); setDescription(c.description ?? '') }
+  const openEdit = (category: Category) => { setEditing(category); setName(category.name); setDescription(category.description ?? ''); setFormOpen(true) }
 
   const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
+    e.preventDefault(); setError(null)
     if (!name.trim()) { setError('El nombre es obligatorio'); return }
-    setNotice(null)
-    setSaving(true)
+    setNotice(null); setSaving(true)
     try {
       if (editing) await updateCategory(editing.id, { name, description: description || undefined })
       else await createCategory({ name, description: description || undefined })
       setNotice(editing ? 'Categoría actualizada' : 'Categoría creada')
-      setEditing(null); setName(''); setDescription(''); load()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error')
-    } finally {
-      setSaving(false)
-    }
+      setEditing(null); setName(''); setDescription(''); setFormOpen(false); load()
+    } catch (err) { setError(err instanceof Error ? err.message : 'Error') }
+    finally { setSaving(false) }
   }
 
   const confirmDelete = async () => {
     if (!toDelete) return
-    setNotice(null)
-    setDeleting(true)
-    setError(null)
+    setNotice(null); setDeleting(true); setError(null)
     try {
-      await deleteCategory(toDelete.id)
-      setNotice('Categoría eliminada')
-      setToDelete(null)
-      await load()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo eliminar la categoría')
-    } finally {
-      setDeleting(false)
-    }
+      await deleteCategory(toDelete.id); setNotice('Categoría eliminada'); setToDelete(null); await load()
+    } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo eliminar la categoría') }
+    finally { setDeleting(false) }
   }
 
-  return (
-    <div>
-      <h2 className="text-xl font-semibold mb-4">Categorías</h2>
-      {notice && <p role="status" className="text-green-700 mb-3">{notice}</p>}
-      {error && !toDelete && <div role="alert" className="text-red-600 mb-3"><p>{error}</p>{!loading && <button className="underline" onClick={load}>Reintentar</button>}</div>}
-      <form onSubmit={submit} className="bg-white p-4 rounded-lg shadow mb-4 flex gap-3 flex-wrap">
-        <input required maxLength={120} className="border rounded px-3 py-2 flex-1" placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value)} />
-        <input maxLength={500} className="border rounded px-3 py-2 flex-1" placeholder="Descripción" value={description} onChange={(e) => setDescription(e.target.value)} />
-        <button disabled={saving} className="bg-blue-600 text-white px-4 py-2 rounded disabled:opacity-50">{saving ? 'Guardando…' : editing ? 'Actualizar' : 'Agregar'}</button>
-        {editing && <button type="button" className="border px-4 py-2 rounded" onClick={() => { setEditing(null); setName(''); setDescription('') }}>Cancelar</button>}
+  const openCreate = () => { setEditing(null); setName(''); setDescription(''); setFormOpen(true) }
+  const cancelEdit = () => { setEditing(null); setName(''); setDescription(''); setFormOpen(false) }
+  return <div className="view-enter">
+    <div className="page-header"><div><h1>Catálogo</h1><p className="page-subtitle">Organiza los productos por categoría.</p></div><button className="btn btn-primary" onClick={openCreate}>Nueva categoría</button></div>
+    <CatalogTabs />
+    {notice && <div className="notice notice-indigo page-notice" role="status">{notice}</div>}
+    {error && !toDelete && !formOpen && <div className="notice notice-crit page-notice" role="alert"><span>{error}</span>{!loading && <button className="btn btn-secondary btn-sm" onClick={load}>Reintentar</button>}</div>}
+
+    <section className="surface catalog-list">
+        <div className="section-heading"><h2>Categorías</h2><span className="record-count tnum">{items.length} registros</span></div>
+        {loading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /></div> : items.length === 0 ? <div className="empty-state"><h3>No hay categorías</h3><p>Crea una categoría para organizar el catálogo.</p></div> :
+          <div className="table-wrap"><table className="data-table"><thead><tr><th>Nombre</th><th>Descripción</th><th className="text-right">Acciones</th></tr></thead><tbody>
+            {items.map((category) => <tr key={category.id}><td><div className="primary-cell">{category.name}</div></td><td className="secondary-cell">{category.description ?? '—'}</td><td><div className="row-actions"><button className="btn btn-ghost btn-sm" onClick={() => openEdit(category)}>Editar</button><button className="btn btn-danger-outline btn-sm" onClick={() => setToDelete(category)}>Retirar</button></div></td></tr>)}
+          </tbody></table></div>}
+    </section>
+
+    {formOpen && <Modal title={editing ? 'Editar categoría' : 'Nueva categoría'} onClose={cancelEdit}>
+      <form onSubmit={submit} className="movement-form">
+        <label className="field-label" htmlFor="category-name">Nombre *</label><input id="category-name" required maxLength={120} className="input" placeholder="Nombre de categoría" value={name} onChange={(e) => setName(e.target.value)} />
+        <label className="field-label" htmlFor="category-description">Descripción</label><textarea id="category-description" maxLength={500} rows={3} className="textarea" placeholder="Descripción breve" value={description} onChange={(e) => setDescription(e.target.value)} />
+        {error && <div className="notice notice-crit" role="alert">{error}</div>}
+        <div className="modal-actions"><button type="button" className="btn btn-secondary" onClick={cancelEdit}>Cancelar</button><button disabled={saving} className="btn btn-primary">{saving ? 'Guardando…' : 'Guardar categoría'}</button></div>
       </form>
-      {loading && <p role="status" className="text-gray-500">Cargando categorías…</p>}
-      {!loading && items.length === 0 && <p className="text-gray-500">No hay categorías todavía.</p>}
-      {!loading && items.length > 0 && <div className="overflow-x-auto"><table className="w-full bg-white rounded-lg shadow text-sm">
-        <thead className="bg-gray-100 text-left"><tr><th className="p-3">Nombre</th><th className="p-3">Descripción</th><th className="p-3"></th></tr></thead>
-        <tbody>
-          {items.map((c) => (
-            <tr key={c.id} className="border-t">
-              <td className="p-3">{c.name}</td>
-              <td className="p-3">{c.description ?? '—'}</td>
-              <td className="p-3 flex gap-3">
-                <button className="text-gray-600" onClick={() => openEdit(c)}>Editar</button>
-                <button className="text-red-600" onClick={() => setToDelete(c)}>Eliminar</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>}
-      {toDelete && (
-        <Modal title="Eliminar categoría" onClose={() => setToDelete(null)}>
-          <p className="mb-4">¿Eliminar <strong>{toDelete.name}</strong>?</p>
-          {error && <p role="alert" className="text-red-600 mb-3">{error}</p>}
-          <div className="flex justify-end gap-3">
-            <button className="border px-4 py-2 rounded" onClick={() => setToDelete(null)}>Cancelar</button>
-            <button disabled={deleting} className="bg-red-600 text-white px-4 py-2 rounded disabled:opacity-50" onClick={confirmDelete}>{deleting ? 'Eliminando…' : 'Eliminar'}</button>
-          </div>
-        </Modal>
-      )}
-    </div>
-  )
+    </Modal>}
+
+    {toDelete && <Modal title="Confirmar retiro de categoría" onClose={() => setToDelete(null)}>
+      <p className="modal-copy">¿Retirar la categoría <strong>{toDelete.name}</strong>? Si tiene productos asociados, el servidor bloqueará la operación y conservará los datos.</p>
+      {error && <div className="notice notice-crit modal-notice" role="alert">{error}</div>}
+      <div className="modal-actions"><button className="btn btn-secondary" onClick={() => setToDelete(null)}>Cancelar</button><button disabled={deleting} className="btn btn-danger-outline" onClick={confirmDelete}>{deleting ? 'Retirando…' : 'Confirmar retiro'}</button></div>
+    </Modal>}
+  </div>
 }

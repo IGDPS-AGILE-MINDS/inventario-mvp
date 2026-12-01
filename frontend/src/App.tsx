@@ -14,7 +14,7 @@ function App() {
     <BrowserRouter>
       <div className="app-shell">
         <Sidebar />
-        <main className="app-main">
+        <main className="main-wrap">
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/productos" element={<ProductsPage />} />

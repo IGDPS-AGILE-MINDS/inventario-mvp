@@ -7,6 +7,7 @@ import ExpirationBadge from '../components/ui/ExpirationBadge'
 import StockConditionBadge from '../components/ui/StockConditionBadge'
 import Modal from '../components/ui/Modal'
 import Pagination from '../components/ui/Pagination'
+import CatalogTabs from '../components/layout/CatalogTabs'
 import type { Category, Paginated, Product, ProductQuery, ProductStatus } from '../types'
 
 const LIMIT = 10
@@ -46,10 +47,7 @@ export default function ProductsPage() {
     }
   }
 
-  useEffect(() => {
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offset, categoryId, status, expiration, isActive])
+  useEffect(() => { load() /* eslint-disable-line react-hooks/exhaustive-deps */ }, [offset, categoryId, status, expiration, isActive])
 
   const confirmDelete = async () => {
     if (!toDelete) return
@@ -68,119 +66,56 @@ export default function ProductsPage() {
     }
   }
 
-  const searchNow = () => {
-    if (offset === 0) load()
-    else setOffset(0)
-  }
-
+  const searchNow = () => offset === 0 ? load() : setOffset(0)
   const clearFilters = () => {
-    setSearch('')
-    setCategoryId(undefined)
-    setStatus(undefined)
-    setExpiration(undefined)
-    setIsActive(undefined)
-    setOffset(0)
+    setSearch(''); setCategoryId(undefined); setStatus(undefined); setExpiration(undefined); setIsActive(undefined); setOffset(0)
     load({ search: undefined, category_id: undefined, status: undefined, expiration: undefined, is_active: undefined, limit: LIMIT, offset: 0 })
   }
-
   const hasFilters = Boolean(search || categoryId !== undefined || status || expiration || isActive !== undefined)
 
-  return (
-    <div>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold">Productos</h2>
-        <Link to="/productos/nuevo" className="bg-blue-600 text-white px-4 py-2 rounded">Nuevo producto</Link>
-      </div>
+  return <div className="view-enter">
+    <div className="page-header"><div><h1>Catálogo</h1><p className="page-subtitle">Gestión de productos, categorías, proveedores y vencimientos.</p></div><Link to="/productos/nuevo" className="btn btn-primary">Nuevo producto</Link></div>
+    <CatalogTabs />
+    {notice && <div className="notice notice-indigo page-notice" role="status">{notice}</div>}
+    {error && <div className="notice notice-crit page-notice" role="alert"><span>{error}</span><button className="btn btn-secondary btn-sm" onClick={() => load()}>Reintentar</button></div>}
 
-      <div className="flex flex-wrap gap-3 mb-4">
-        <input className="border rounded px-3 py-2" aria-label="Buscar por nombre o SKU" placeholder="Buscar por nombre o SKU" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchNow() } }} />
-        <select className="border rounded px-3 py-2" value={categoryId ?? ''} onChange={(e) => { setOffset(0); setCategoryId(e.target.value ? Number(e.target.value) : undefined) }}>
-          <option value="">Todas las categorías</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+    <section className="surface catalog-surface">
+      <div className="product-toolbar">
+        <input className="input search-input" aria-label="Buscar por nombre o SKU" placeholder="Buscar por nombre o SKU…" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchNow() } }} />
+        <select className="select" aria-label="Filtrar por categoría" value={categoryId ?? ''} onChange={(e) => { setOffset(0); setCategoryId(e.target.value ? Number(e.target.value) : undefined) }}>
+          <option value="">Todas las categorías</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select className="border rounded px-3 py-2" value={status ?? ''} onChange={(e) => { setOffset(0); setStatus((e.target.value || undefined) as ProductStatus | undefined) }}>
-          <option value="">Todos los estados</option>
-          <option value="vigente">Vigente</option>
-          <option value="proximo_a_vencer">Próximo a vencer</option>
-          <option value="vencido">Vencido</option>
-          <option value="agotado">Agotado</option>
+        <select className="select" aria-label="Filtrar por estado" value={status ?? ''} onChange={(e) => { setOffset(0); setStatus((e.target.value || undefined) as ProductStatus | undefined) }}>
+          <option value="">Todos los estados</option><option value="vigente">Vigente</option><option value="proximo_a_vencer">Próximo a vencer</option><option value="vencido">Vencido</option><option value="agotado">Agotado</option>
         </select>
-        <select className="border rounded px-3 py-2" value={expiration ?? ''} onChange={(e) => { setOffset(0); setExpiration(e.target.value || undefined) }}>
-          <option value="">Cualquier vencimiento</option>
-          <option value="vigente">Vigente</option>
-          <option value="proximo_a_vencer">Próximo a vencer</option>
-          <option value="vencido">Vencido</option>
-          <option value="sin_fecha">Sin fecha</option>
+        <select className="select" aria-label="Filtrar por vencimiento" value={expiration ?? ''} onChange={(e) => { setOffset(0); setExpiration(e.target.value || undefined) }}>
+          <option value="">Cualquier vencimiento</option><option value="vigente">Vigente</option><option value="proximo_a_vencer">Próximo a vencer</option><option value="vencido">Vencido</option><option value="sin_fecha">Sin fecha</option>
         </select>
-        <select aria-label="Filtrar por disponibilidad" className="border rounded px-3 py-2" value={isActive === undefined ? '' : String(isActive)} onChange={(e) => { setOffset(0); setIsActive(e.target.value === '' ? undefined : e.target.value === 'true') }}>
+        <select className="select" aria-label="Filtrar por disponibilidad" value={isActive === undefined ? '' : String(isActive)} onChange={(e) => { setOffset(0); setIsActive(e.target.value === '' ? undefined : e.target.value === 'true') }}>
           <option value="">Activos e inactivos</option><option value="true">Activos</option><option value="false">Desactivados</option>
         </select>
-        <button className="border rounded px-4 py-2" onClick={searchNow}>Buscar</button>
-        {hasFilters && <button className="border rounded px-4 py-2" onClick={clearFilters}>Limpiar filtros</button>}
+        <div className="toolbar-actions"><button className="btn btn-primary" onClick={searchNow}>Buscar</button>{hasFilters && <button className="btn btn-ghost" onClick={clearFilters}>Limpiar filtros</button>}</div>
       </div>
-
-      {notice && <p className="text-green-600 mb-3">{notice}</p>}
-      {error && <div role="alert" className="text-red-600 mb-3"><p>{error}</p><button className="underline" onClick={() => load()}>Reintentar</button></div>}
-      {loading && <p className="text-gray-500">Cargando...</p>}
-
-      {!loading && data?.items.length === 0 && (
-        <div className="bg-white rounded-lg shadow p-6 text-center">
-          <p className="text-gray-700">No se encontraron productos con los criterios de búsqueda.</p>
-        </div>
-      )}
-
-      {!loading && data && data.items.length > 0 && (
-        <div className="overflow-x-auto bg-white rounded-lg shadow">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-left">
-              <tr>
-                <th className="p-3">SKU</th><th className="p-3">Nombre</th><th className="p-3">Cantidad</th><th className="p-3">Estado</th><th className="p-3">Disponibilidad</th><th className="p-3">Vencimiento</th><th className="p-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((p) => (
-                <tr key={p.id} className="border-t">
-                  <td className="p-3">{p.sku}</td>
-                  <td className="p-3">{p.name}</td>
-                  <td className="p-3">
-                    <div>{p.quantity} {p.unit}</div>
-                    <StockConditionBadge condition={p.stock_condition} />
-                  </td>
-                  <td className="p-3"><Badge status={p.status} /></td>
-                  <td className="p-3"><span className={p.is_active ? 'text-green-700' : 'text-gray-500'}>{p.is_active ? 'Activo' : 'Desactivado'}</span></td>
-                  <td className="p-3"><ExpirationBadge status={p.expiration_status} /> {p.expiration_date ?? ''}</td>
-                  <td className="p-3 flex gap-3">
-                    <Link className="text-blue-600" to={`/productos/${p.id}`}>Ver</Link>
-                    <Link className="text-gray-600" to={`/productos/${p.id}/editar`}>Editar</Link>
-                    <button
-                      className="text-orange-700 disabled:cursor-not-allowed disabled:text-gray-400"
-                      disabled={p.is_active === false}
-                      aria-label={p.is_active === false ? `Producto ${p.name} desactivado` : `Desactivar ${p.name}`}
-                      onClick={() => setToDelete(p)}
-                    >
-                      {p.is_active === false ? 'Desactivado' : 'Desactivar'}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+      {loading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div> : data?.items.length === 0 ?
+        <div className="empty-state"><h2>No hay productos para mostrar</h2><p>No se encontraron productos con los filtros seleccionados.</p></div> : data && <div className="table-wrap">
+          <table className="data-table"><thead><tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Estado</th><th>Disponibilidad</th><th>Vencimiento</th><th className="text-right">Acciones</th></tr></thead>
+            <tbody>{data.items.map((p) => <tr key={p.id}>
+              <td className="tnum sku-cell">{p.sku}</td><td><div className="primary-cell">{p.name}</div></td>
+              <td><div className="stock-cell"><strong className="tnum">{p.quantity} {p.unit}</strong><StockConditionBadge condition={p.stock_condition} /></div></td>
+              <td><Badge status={p.status} /></td>
+              <td><span className={`badge ${p.is_active ? 'badge-pos' : 'badge-neut'}`}><span className="badge-dot" aria-hidden="true" />{p.is_active ? 'Activo' : 'Desactivado'}</span></td>
+              <td><div className="expiration-cell"><ExpirationBadge status={p.expiration_status} /><span className="tnum">{p.expiration_date ?? '—'}</span></div></td>
+              <td><div className="row-actions"><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}`}>Ver</Link><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}/editar`}>Editar</Link><button className="btn btn-danger-outline btn-sm" disabled={!p.is_active} aria-label={p.is_active ? `Desactivar ${p.name}` : `Producto ${p.name} desactivado`} onClick={() => setToDelete(p)}>{p.is_active ? 'Desactivar' : 'Desactivado'}</button></div></td>
+            </tr>)}</tbody>
           </table>
-        </div>
-      )}
+        </div>}
+      {data && <div className="table-footer"><Pagination total={data.total} limit={LIMIT} offset={offset} onPage={setOffset} /></div>}
+    </section>
 
-      {data && <Pagination total={data.total} limit={LIMIT} offset={offset} onPage={setOffset} />}
-
-      {toDelete && (
-        <Modal title="Desactivar producto" onClose={() => setToDelete(null)}>
-          <p className="mb-4">¿Seguro que deseas desactivar <strong>{toDelete.name}</strong>? Seguirá apareciendo en el listado y conservará su ficha e historial, pero no se podrán registrar nuevos movimientos.</p>
-          {error && <p role="alert" className="text-red-600 mb-3">{error}</p>}
-          <div className="flex justify-end gap-3">
-            <button className="border px-4 py-2 rounded" onClick={() => setToDelete(null)}>Cancelar</button>
-            <button disabled={deleting} className="bg-orange-700 text-white px-4 py-2 rounded disabled:opacity-50" onClick={confirmDelete}>{deleting ? 'Desactivando…' : 'Desactivar'}</button>
-          </div>
-        </Modal>
-      )}
-    </div>
-  )
+    {toDelete && <Modal title="Confirmar desactivación segura" onClose={() => setToDelete(null)}>
+      <p className="modal-copy">¿Deseas desactivar <strong>{toDelete.name}</strong>? Su ficha e historial se conservarán, pero no se podrán registrar nuevos movimientos.</p>
+      {error && <div className="notice notice-crit modal-notice" role="alert">{error}</div>}
+      <div className="modal-actions"><button className="btn btn-secondary" onClick={() => setToDelete(null)}>Cancelar</button><button disabled={deleting} className="btn btn-danger-outline" onClick={confirmDelete}>{deleting ? 'Desactivando…' : 'Confirmar desactivación'}</button></div>
+    </Modal>}
+  </div>
 }
-
