@@ -44,6 +44,20 @@ export interface Product {
   updated_at: string
 }
 
+export interface ReplenishmentItem {
+  id: number
+  sku: string
+  name: string
+  supplier_id: number | null
+  supplier_name: string | null
+  supplier_contact_name: string | null
+  supplier_email: string | null
+  supplier_phone: string | null
+  quantity: number
+  min_stock: number
+  unit: string
+}
+
 export interface Paginated<T> {
   items: T[]
   total: number

@@ -91,3 +91,17 @@ class ProductList(SQLModel):
     total: int
     limit: int
     offset: int
+
+
+class ReplenishmentItem(SQLModel):
+    id: int
+    sku: str
+    name: str
+    supplier_id: int | None
+    supplier_name: str | None
+    supplier_contact_name: str | None
+    supplier_email: str | None
+    supplier_phone: str | None
+    quantity: int
+    min_stock: int
+    unit: str
