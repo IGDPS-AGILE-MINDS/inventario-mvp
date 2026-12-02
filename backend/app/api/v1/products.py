@@ -10,7 +10,7 @@ from app.models.base import utcnow
 from app.models.product import Product, ProductStatus
 from app.models.category import Category
 from app.models.supplier import Supplier
-from app.schemas.product import ProductCreate, ProductList, ProductRead, ProductUpdate
+from app.schemas.product import ProductCreate, ProductList, ProductRead, ProductUpdate, ReplenishmentItem
 from app.services.expiration import expiration_status, get_warning_days
 from app.services.stock_condition import get_stock_condition
 from app.services.stock_condition import get_stock_condition
@@ -70,6 +70,28 @@ def list_products(
     total = session.exec(count_query).one()
     items = session.exec(query.order_by(Product.name).offset(offset).limit(limit)).all()
     return ProductList(items=[_with_expiration(session, p, warning_days) for p in items], total=total, limit=limit, offset=offset)
+
+
+@router.get("/replenishment", response_model=list[ReplenishmentItem])
+def list_replenishment(session: Session = Depends(get_session)):
+    rows = session.exec(
+        select(Product, Supplier)
+        .outerjoin(Supplier, Product.supplier_id == Supplier.id)
+        .where(Product.is_active.is_(True), Product.quantity <= Product.min_stock)
+        .order_by(Supplier.name, Product.name)
+    ).all()
+    return [
+        ReplenishmentItem(
+            id=product.id, sku=product.sku, name=product.name,
+            supplier_id=product.supplier_id,
+            supplier_name=supplier.name if supplier else None,
+            supplier_contact_name=supplier.contact_name if supplier else None,
+            supplier_email=supplier.email if supplier else None,
+            supplier_phone=supplier.phone if supplier else None,
+            quantity=product.quantity, min_stock=product.min_stock, unit=product.unit,
+        )
+        for product, supplier in rows
+    ]
 
 
 @router.post("/", response_model=ProductRead, status_code=201)

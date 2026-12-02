@@ -1,5 +1,10 @@
 import { api } from './client'
-import type { Paginated, Product, ProductQuery } from '../types'
+import type { Paginated, Product, ProductQuery, ReplenishmentItem } from '../types'
+
+export async function getReplenishmentItems(): Promise<ReplenishmentItem[]> {
+  const { data } = await api.get<ReplenishmentItem[]>('/products/replenishment')
+  return data
+}
 
 export async function getProducts(query: ProductQuery): Promise<Paginated<Product>> {
   const params: Record<string, string | number> = { limit: query.limit, offset: query.offset }
