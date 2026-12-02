@@ -13,7 +13,6 @@ from app.models.supplier import Supplier
 from app.schemas.product import ProductCreate, ProductList, ProductRead, ProductUpdate
 from app.services.expiration import expiration_status, get_warning_days
 from app.services.stock_condition import get_stock_condition
-from app.services.stock_condition import get_stock_condition
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -113,7 +112,7 @@ def update_product(product_id: int, data: ProductUpdate, session: Session = Depe
         raise HTTPException(404, "Producto no encontrado")
     changes = data.model_dump(exclude_unset=True)
     if not changes:
-        return _with_expiration(session, product)
+        return _with_expiration(session, product, get_warning_days(session))
     if changes.get("category_id") is not None and not session.get(Category, changes["category_id"]):
         raise HTTPException(400, "La categoría seleccionada no existe")
     if changes.get("supplier_id") is not None and not session.get(Supplier, changes["supplier_id"]):
@@ -146,7 +145,7 @@ def _deactivate_product(product_id: int, session: Session) -> Product:
 @router.patch("/{product_id}/deactivate", response_model=ProductRead)
 def deactivate_product(product_id: int, session: Session = Depends(get_session)):
     product = _deactivate_product(product_id, session)
-    return _with_expiration(session, product)
+    return _with_expiration(session, product, get_warning_days(session))
 
 
 @router.delete(
