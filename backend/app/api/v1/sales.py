@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
 from sqlmodel import Session, select
@@ -5,6 +7,7 @@ from sqlmodel import Session, select
 from app.db.session import get_session
 from app.models.sale import Sale, SaleLine
 from app.schemas.sale import SaleCreate, SaleList, SaleRead
+from app.services.report_service import utc_bounds, validate_range
 from app.services.sale_service import register_sale, sale_lines
 
 router = APIRouter(prefix="/sales", tags=["sales"])
@@ -42,9 +45,26 @@ def create_sale(data: SaleCreate, session: Session = Depends(get_session)):
 
 
 @router.get("/", response_model=SaleList)
-def list_sales(limit: int = Query(default=50, ge=1, le=100), offset: int = Query(default=0, ge=0), session: Session = Depends(get_session)):
-    sales = session.exec(select(Sale).order_by(Sale.created_at.desc(), Sale.id.desc()).offset(offset).limit(limit)).all()
-    total = session.exec(select(func.count(Sale.id))).one()
+def list_sales(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
+):
+    validate_range(date_from, date_to)
+    start, end = utc_bounds(date_from, date_to, tz_offset_minutes)
+    query = select(Sale)
+    count_query = select(func.count(Sale.id))
+    if start is not None:
+        query = query.where(Sale.created_at >= start)
+        count_query = count_query.where(Sale.created_at >= start)
+    if end is not None:
+        query = query.where(Sale.created_at < end)
+        count_query = count_query.where(Sale.created_at < end)
+    sales = session.exec(query.order_by(Sale.created_at.desc(), Sale.id.desc()).offset(offset).limit(limit)).all()
+    total = session.exec(count_query).one()
     return SaleList(items=_to_reads(session, sales), total=total, limit=limit, offset=offset)
 
 
