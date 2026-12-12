@@ -3,7 +3,7 @@ import type { StockCondition } from '../../types'
 const labels: Record<StockCondition, string> = {
   agotado: 'Agotado',
   stock_bajo: 'Stock bajo',
-  normal: 'Stock suficiente',
+  normal: 'Bien surtido',
 }
 
 const colors: Record<StockCondition, string> = {

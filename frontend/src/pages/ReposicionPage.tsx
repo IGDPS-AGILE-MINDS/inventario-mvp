@@ -44,7 +44,6 @@ export default function ReposicionPage() {
 
   return <div className="view-enter">
     <div className="page-header"><div><h1>Reposición</h1><p className="page-subtitle">Productos con existencia menor o igual al mínimo, agrupados por proveedor.</p></div><button className="btn btn-primary" onClick={() => setNotice('Lista finalizada para revisión. No se modificó el inventario ni se envió un pedido.')}>Finalizar revisión</button></div>
-    <div className="notice notice-warn demo-disclaimer" role="note">Preparación interna: ajustar cantidades o finalizar la lista no modifica el inventario ni envía órdenes a proveedores.</div>
     {notice && <div className="notice notice-indigo page-notice" role="status">{notice}</div>}
     {error && <div className="notice notice-warn page-notice" role="alert">No se pudo cargar la lista: {error}</div>}
     {loading ? <div className="surface demo-group">Cargando productos por reponer…</div> : !items.length ? <div className="surface demo-group">No hay productos con existencia menor o igual al stock mínimo.</div> : <div className="demo-groups">
