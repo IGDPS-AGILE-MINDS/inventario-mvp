@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
     <section className="surface detail-surface movement-history">
       <div className="section-heading"><div><h2>Historial de movimientos</h2><p className="page-subtitle">Entradas y salidas registradas para este producto.</p></div></div>
       {!movements ? <div className="skeleton table-skeleton" role="status" aria-label="Cargando historial" /> : movements.items.length === 0 ? <div className="empty-state"><h3>Sin movimientos registrados</h3><p>El historial aparecerá aquí cuando se registre una entrada o salida.</p></div> :
-        <div className="table-wrap"><table className="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th className="text-right">Cantidad</th><th className="text-right">Stock anterior</th><th className="text-right">Stock nuevo</th><th className="text-right">Costo unitario</th><th>Nota</th></tr></thead>
+        <div className="table-wrap"><table className="data-table detail-history-table"><thead><tr><th>Fecha</th><th>Tipo</th><th className="text-right">Cantidad</th><th className="text-right">Stock anterior</th><th className="text-right">Stock nuevo</th><th className="text-right">Costo unitario</th><th>Nota</th></tr></thead>
           <tbody>{movements.items.map((movement) => <tr key={movement.id}>
             <td className="tnum date-cell">{new Date(movement.created_at).toLocaleString()}</td>
             <td><span className={`badge ${movement.movement_type === 'IN' ? 'badge-pos' : 'badge-crit'}`}><span className="badge-dot" aria-hidden="true" />{movement.movement_type === 'IN' ? 'Entrada' : `Salida · ${movement.reason}`}</span></td>

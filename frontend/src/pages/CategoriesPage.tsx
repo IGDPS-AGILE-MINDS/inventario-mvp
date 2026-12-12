@@ -59,7 +59,7 @@ export default function CategoriesPage() {
     <section className="surface catalog-list">
         <div className="section-heading"><h2>Categorías</h2><span className="record-count tnum">{items.length} registros</span></div>
         {loading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /></div> : items.length === 0 ? <div className="empty-state"><h3>No hay categorías</h3><p>Crea una categoría para organizar el catálogo.</p></div> :
-          <div className="table-wrap"><table className="data-table"><thead><tr><th>Nombre</th><th>Descripción</th><th className="text-right">Acciones</th></tr></thead><tbody>
+          <div className="table-wrap"><table className="data-table categories-table"><thead><tr><th>Nombre</th><th>Descripción</th><th className="text-right">Acciones</th></tr></thead><tbody>
             {items.map((category) => <tr key={category.id}><td><div className="primary-cell">{category.name}</div></td><td className="secondary-cell">{category.description ?? '—'}</td><td><div className="row-actions"><button className="btn btn-ghost btn-sm" onClick={() => openEdit(category)}>Editar</button><button className="btn btn-danger-outline btn-sm" onClick={() => setToDelete(category)}>Retirar</button></div></td></tr>)}
           </tbody></table></div>}
     </section>

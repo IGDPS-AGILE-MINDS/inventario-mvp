@@ -1,0 +1,32 @@
+.wrapper { overflow-x: auto; background: var(--syn-surface); border: 1px solid var(--syn-line); border-radius: 8px; }
+.table { width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 14px; color: var(--syn-ink); font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0 8px; text-align: left; }
+.table th:first-child, .table td:first-child { padding-left: 20px; }
+.table th:last-child, .table td:last-child { padding-right: 20px; }
+.table th { height: 44px; font-size: 13px; font-weight: 600; color: var(--syn-muted); }
+.table th.right { text-align: right; padding-right: 32px; }
+.table td { height: 64px; border-top: 1px solid var(--syn-line); }
+.inactive { background: var(--syn-row-inactive); }
+.strong { font-weight: 600; }
+.sub { font-size: 12px; color: var(--syn-muted); }
+.stockLabel { font-size: 12px; }
+.label_out, .tone_danger { color: var(--syn-danger); }
+.label_critical, .tone_warning { color: var(--syn-warning); }
+.label_ok, .tone_neutral { color: var(--syn-muted); }
+.track { position: relative; width: 140px; height: 6px; margin-top: 8px; border-radius: 3px; background: var(--syn-line); }
+.fill { height: 100%; border-radius: 3px; }
+.fill_out { background: var(--syn-danger); }
+.fill_critical { background: var(--syn-warning); }
+.fill_ok { background: var(--syn-ink); }
+.fill_muted { background: var(--syn-bar-muted); }
+.mark { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--syn-ink); }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.on { color: var(--syn-brand); }
+.off { color: var(--syn-muted); }
+.actions { display: flex; justify-content: flex-end; gap: 6px; }
+.btn { height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--syn-ink); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--syn-brand); outline-offset: 2px; }
+.toggle { width: 104px; }
+.reactivate { color: var(--syn-ink); }
+.deactivate { color: var(--syn-danger); }
+.btn:hover { background: var(--syn-line); }

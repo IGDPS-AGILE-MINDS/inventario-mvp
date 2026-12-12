@@ -151,11 +151,11 @@ export default function ReportesPage() {
         </div>
       </div>
 
-      <section className="surface" style={{ padding: '14px 18px', marginBottom: 18, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-        <label className="field-label">Desde
+      <section className="surface" style={{ padding: '14px 18px', marginBottom: 7, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
+        <label className="field-label" style={{ marginBottom: 0 }}>Desde
           <input className="input" type="date" value={draft[0]} max={draft[1] || undefined} onChange={(e) => setDraft([e.target.value, draft[1]])} style={{ display: 'block', marginTop: 6 }} />
         </label>
-        <label className="field-label">Hasta
+        <label className="field-label" style={{ marginBottom: 0 }}>Hasta
           <input className="input" type="date" value={draft[1]} min={draft[0] || undefined} onChange={(e) => setDraft([draft[0], e.target.value])} style={{ display: 'block', marginTop: 6 }} />
         </label>
         <button className="btn btn-secondary" onClick={applyCustom}>Aplicar intervalo</button>

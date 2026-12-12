@@ -66,7 +66,7 @@ export default function SettingsPage() {
           {expiration && <button className="btn btn-ghost btn-sm" onClick={() => { setOffset(0); setExpiration('') }}>Limpiar filtro</button>}
         </div>
         {productsError && <div className="notice notice-crit page-notice" role="alert"><span>{productsError}</span><button className="btn btn-secondary btn-sm" onClick={() => setProductRefresh((current) => current + 1)}>Reintentar</button></div>}
-        {productsLoading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /></div> : products && products.items.length === 0 ? <div className="empty-state"><h2>Sin productos para este filtro</h2><p>Prueba con otro estado de vencimiento.</p></div> : products && <div className="table-wrap"><table className="data-table">
+        {productsLoading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /></div> : products && products.items.length === 0 ? <div className="empty-state"><h2>Sin productos para este filtro</h2><p>Prueba con otro estado de vencimiento.</p></div> : products && <div className="table-wrap"><table className="data-table expiration-products-table">
           <thead><tr><th>Producto</th><th className="text-right">Stock</th><th>Fecha de vencimiento</th><th>Estado</th></tr></thead>
           <tbody>{products.items.map((product) => <tr key={product.id}>
             <td><div className="primary-cell">{product.name}</div><div className="secondary-cell tnum">{product.sku}</div></td>
