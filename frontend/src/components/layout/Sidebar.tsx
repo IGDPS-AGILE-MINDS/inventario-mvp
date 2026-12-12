@@ -40,13 +40,22 @@ export default function Sidebar() {
     return () => window.removeEventListener('resize', updateIndicator)
   }, [pathname])
 
+  useEffect(() => {
+    if (!mobileOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [mobileOpen])
+
   const closeMobile = () => setMobileOpen(false)
   const linkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`
 
   return <header className="topbar">
     <div className="topbar-inner">
       <div className="brand-group">
-        <button className="mobile-menu-btn" aria-label="Abrir menú" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+        <button className="mobile-menu-btn" aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'} aria-controls="mobile-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
         <Brand />
@@ -71,7 +80,7 @@ export default function Sidebar() {
     </div>
 
     <div className={`overlay-backdrop${mobileOpen ? ' open' : ''}`} onClick={(event) => { if (event.target === event.currentTarget) closeMobile() }}>
-      <nav className="mobile-nav-panel" aria-label="Navegación móvil">
+      <nav id="mobile-navigation" className="mobile-nav-panel" aria-label="Navegación móvil" aria-hidden={!mobileOpen}>
         <div className="mobile-nav-brand"><Brand /><button className="btn btn-ghost btn-sm" onClick={closeMobile}>Cerrar</button></div>
         <NavLink to="/" end className={({ isActive }) => `dropdown-item${isActive ? ' active' : ''}`} onClick={closeMobile}>Inicio</NavLink>
         <div className="mobile-nav-heading">Catálogo</div>

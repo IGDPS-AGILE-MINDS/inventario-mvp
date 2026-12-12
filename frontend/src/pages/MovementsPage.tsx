@@ -69,7 +69,7 @@ export default function MovementsPage() {
       </div>
 
       {loading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /></div> : data?.items.length === 0 ? <div className="empty-state"><h2>No hay movimientos</h2><p>Registra una entrada o salida para empezar el historial.</p></div> : data && <div className="table-wrap">
-        <table className="data-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th className="text-right">Cantidad</th><th className="text-right">Stock anterior</th><th className="text-right">Stock nuevo</th><th className="text-right">Costo unitario</th><th className="text-right">Costo total</th><th>Nota</th></tr></thead>
+        <table className="data-table movement-list-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th className="text-right">Cantidad</th><th className="text-right">Stock anterior</th><th className="text-right">Stock nuevo</th><th className="text-right">Costo unitario</th><th className="text-right">Costo total</th><th>Nota</th></tr></thead>
           <tbody>{data.items.map((m) => <tr key={m.id}>
             <td className="tnum date-cell">{new Date(m.created_at).toLocaleString()}</td><td><div className="primary-cell">{m.product_name ?? m.product_id}</div></td>
             <td><span className={`badge ${m.movement_type === 'IN' ? 'badge-pos' : 'badge-crit'}`}><span className="badge-dot" aria-hidden="true" />{m.movement_type === 'IN' ? 'Entrada' : `Salida · ${m.reason}${m.sale_id === null ? '' : ` · Venta ${m.sale_id}`}`}</span></td>

@@ -62,7 +62,7 @@ export default function SuppliersPage() {
     <section className="surface catalog-list">
       <div className="section-heading"><h2>Proveedores</h2><span className="record-count tnum">{items.length} registros</span></div>
       {loading ? <div className="table-loading"><div className="skeleton" /><div className="skeleton" /></div> : items.length === 0 ? <div className="empty-state"><h3>No hay proveedores</h3><p>Agrega un proveedor para asociarlo a los productos.</p></div> :
-        <div className="table-wrap"><table className="data-table"><thead><tr><th>Proveedor</th><th>Contacto</th><th>Correo y teléfono</th><th>Dirección</th><th className="text-right">Acciones</th></tr></thead><tbody>
+        <div className="table-wrap"><table className="data-table suppliers-table"><thead><tr><th>Proveedor</th><th>Contacto</th><th>Correo y teléfono</th><th>Dirección</th><th className="text-right">Acciones</th></tr></thead><tbody>
           {items.map((supplier) => <tr key={supplier.id}>
             <td><div className="primary-cell">{supplier.name}</div>{supplier.address && <div className="secondary-cell">{supplier.address}</div>}</td><td>{supplier.contact_name ?? '—'}</td>
             <td className="secondary-cell">{supplier.email ?? '—'}<br />{supplier.phone ?? ''}</td><td className="secondary-cell">{supplier.address ?? '—'}</td>
