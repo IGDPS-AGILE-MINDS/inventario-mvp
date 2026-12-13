@@ -6,7 +6,7 @@ import { RowActions } from './RowActions';
 import './tokens.css';
 import s from './ProductTable.module.css';
 
-export function ProductTable({ products, ...handlers }: RowHandlers & { products: Product[] }) {
+export function ProductTable({ products, busyProductId, ...handlers }: RowHandlers & { products: Product[]; busyProductId?: number | null }) {
   return (
     <div className={s.wrapper}>
       <table className={s.table}>
@@ -23,7 +23,7 @@ export function ProductTable({ products, ...handlers }: RowHandlers & { products
               <td><StockMeter product={p} /></td>
               <td><StatusLabel active={p.active} /></td>
               <td><ExpiryCell expiresOn={p.expiresOn} expirationStatus={p.expirationStatus} /></td>
-              <td><RowActions product={p} {...handlers} /></td>
+              <td><RowActions product={p} busy={busyProductId === p.id} {...handlers} /></td>
             </tr>
           ))}
         </tbody>

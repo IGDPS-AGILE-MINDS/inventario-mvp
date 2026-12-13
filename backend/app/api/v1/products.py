@@ -88,6 +88,7 @@ def list_replenishment(session: Session = Depends(get_session)):
             supplier_email=supplier.email if supplier else None,
             supplier_phone=supplier.phone if supplier else None,
             quantity=product.quantity, min_stock=product.min_stock, unit=product.unit,
+            weighted_average_cost=product.weighted_average_cost,
         )
         for product, supplier in rows
     ]
@@ -167,6 +168,20 @@ def _deactivate_product(product_id: int, session: Session) -> Product:
 @router.patch("/{product_id}/deactivate", response_model=ProductRead)
 def deactivate_product(product_id: int, session: Session = Depends(get_session)):
     product = _deactivate_product(product_id, session)
+    return _with_expiration(session, product, get_warning_days(session))
+
+
+@router.patch("/{product_id}/reactivate", response_model=ProductRead)
+def reactivate_product(product_id: int, session: Session = Depends(get_session)):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(404, "Producto no encontrado")
+    if not product.is_active:
+        product.is_active = True
+        product.updated_at = utcnow()
+        session.add(product)
+        session.commit()
+        session.refresh(product)
     return _with_expiration(session, product, get_warning_days(session))
 
 

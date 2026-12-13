@@ -105,3 +105,4 @@ class ReplenishmentItem(SQLModel):
     quantity: int
     min_stock: int
     unit: str
+    weighted_average_cost: float | None
