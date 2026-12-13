@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { deactivateProduct, getProducts } from '../api/products'
+import { deactivateProduct, getProducts, reactivateProduct } from '../api/products'
 import { getCategories } from '../api/categories'
 import { ProductTable, StockMeter } from '../components/catalogo'
 import { ExpiryCell } from '../components/catalogo/ExpiryCell'
@@ -41,6 +41,7 @@ export default function ProductsPage() {
   const [error, setError] = useState<string | null>(null)
   const [toDelete, setToDelete] = useState<Product | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [reactivatingId, setReactivatingId] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => { if (location.state?.notice) setNotice(location.state.notice) }, [location.state])
@@ -81,6 +82,32 @@ export default function ProductsPage() {
     }
   }
 
+  const toggleProductActive = async (catalogProduct: CatalogProduct) => {
+    const product = data?.items.find((item) => item.id === catalogProduct.id)
+    if (!product) return
+    if (product.is_active) {
+      setToDelete(product)
+      return
+    }
+
+    setNotice(null)
+    setError(null)
+    setReactivatingId(product.id)
+    try {
+      await reactivateProduct(product.id)
+      const nextActiveFilter = activeFilter === false ? true : activeFilter
+      const nextOffset = activeFilter === false ? 0 : offset
+      if (nextActiveFilter !== activeFilter) setActiveFilter(nextActiveFilter)
+      if (nextOffset !== offset) setOffset(nextOffset)
+      await load({ search, category_id: categoryId, expiration, is_active: nextActiveFilter, limit: LIMIT, offset: nextOffset })
+      setNotice(`${product.name} reactivado; se conservaron existencias e historial`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Error al reactivar el producto')
+    } finally {
+      setReactivatingId(null)
+    }
+  }
+
   const searchNow = () => offset === 0 ? load() : setOffset(0)
   const clearFilters = () => {
     setSearch(''); setCategoryId(undefined); setActiveFilter(undefined); setExpiration(undefined); setOffset(0)
@@ -112,17 +139,15 @@ export default function ProductsPage() {
         <div className="empty-state"><h2>No hay productos para mostrar</h2><p>No se encontraron productos con los filtros seleccionados.</p></div> : data && <div className="table-wrap">
           <div className="catalog-product-table"><ProductTable
             products={data.items.map(toCatalogProduct)}
+            busyProductId={reactivatingId}
             onView={(p) => navigate(`/productos/${p.id}`)}
             onEdit={(p) => navigate(`/productos/${p.id}/editar`)}
-            onToggleActive={(p) => {
-              const product = data.items.find((item) => item.id === p.id)
-              if (product?.is_active) setToDelete(product)
-            }}
+            onToggleActive={toggleProductActive}
           /></div>
           <div className="product-cards">{data.items.map((p) => <article className="product-card" key={p.id}>
             <div className="product-card-heading"><div><div className="primary-cell">{p.name}</div><div className="secondary-cell tnum">{p.sku}</div></div><span className={`badge ${p.is_active ? 'badge-pos' : 'badge-neut'}`}><span className="badge-dot" aria-hidden="true" />{p.is_active ? 'Activo' : 'Desactivado'}</span></div>
             <div className="product-card-details"><div><span>Existencias</span><StockMeter product={toCatalogProduct(p)} /></div><div className="product-card-expiration"><span>Vencimiento</span><ExpiryCell expiresOn={p.expiration_date} expirationStatus={p.expiration_status} /></div></div>
-            <div className="product-card-actions"><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}`}>Ver</Link><Link className="btn btn-secondary btn-sm" to={`/productos/${p.id}/editar`}>Editar</Link><button className="btn btn-danger-outline btn-sm action-state-btn" aria-label={p.is_active ? `Desactivar ${p.name}` : `Reactivar ${p.name}`} onClick={() => { if (p.is_active) setToDelete(p) }}>{p.is_active ? 'Desactivar' : 'Reactivar'}</button></div>
+            <div className="product-card-actions"><Link className="btn btn-ghost btn-sm" to={`/productos/${p.id}`}>Ver</Link><Link className="btn btn-secondary btn-sm" to={`/productos/${p.id}/editar`}>Editar</Link><button className={p.is_active ? 'btn btn-danger-outline btn-sm action-state-btn' : 'btn btn-secondary btn-sm action-state-btn'} aria-label={p.is_active ? `Desactivar ${p.name}` : `Reactivar ${p.name}`} disabled={reactivatingId === p.id} onClick={() => toggleProductActive(toCatalogProduct(p))}>{reactivatingId === p.id ? 'Reactivando…' : p.is_active ? 'Desactivar' : 'Reactivar'}</button></div>
           </article>)}</div>
         </div>}
       {data && <div className="table-footer"><Pagination total={data.total} limit={LIMIT} offset={offset} onPage={setOffset} /></div>}

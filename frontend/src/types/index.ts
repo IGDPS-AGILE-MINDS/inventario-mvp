@@ -56,6 +56,7 @@ export interface ReplenishmentItem {
   quantity: number
   min_stock: number
   unit: string
+  weighted_average_cost: number | null
 }
 
 export interface Paginated<T> {

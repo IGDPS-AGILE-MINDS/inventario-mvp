@@ -46,3 +46,8 @@ export async function deactivateProduct(id: number): Promise<Product> {
   const { data } = await api.patch<Product>(`/products/${id}/deactivate`)
   return data
 }
+
+export async function reactivateProduct(id: number): Promise<Product> {
+  const { data } = await api.patch<Product>(`/products/${id}/reactivate`)
+  return data
+}
